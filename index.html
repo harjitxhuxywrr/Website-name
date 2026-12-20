@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grime Ka Panel — Instagram Engine v6</title>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0c1015; color: #e2e8f0; padding: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; max-width: 520px; margin: 0 auto 14px; }
+    .card { background: #131920; border: 1px solid #232c36; border-radius: 12px; padding: 14px; }
+    .label { font-size: 11px; color: #94a3b8; letter-spacing: .06em; }
+    .val { font-size: 26px; font-weight: 700; margin-top: 6px; }
+    .box { max-width: 520px; margin: 0 auto 14px; background: #131920; border: 1px solid #232c36; border-radius: 12px; padding: 14px; }
+    input, textarea { width: 100%; box-sizing: border-box; background: #0c1015; border: 1px solid #232c36; color: #fff; border-radius: 8px; padding: 10px; margin-top: 8px; font-size: 14px; }
+    .row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .row input { flex: 1; min-width: 140px; margin-top: 0; }
+    button { border: none; border-radius: 8px; padding: 10px 14px; font-weight: 600; cursor: pointer; font-size: 14px; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    #add-session-btn, #start-btn, #unlock-btn { background: #22c55e; color: #052e16; }
+    #gen-mock-session-btn { background: #334155; color: #f8fafc; }
+    #stop-btn, #lock-btn { background: #ef4444; color: #fff; }
+    #clear-log-btn { background: #1e293b; color: #cbd5e1; }
+    #log-box { max-height: 240px; overflow: auto; margin-top: 10px; }
+    .log-item { font-size: 12px; padding: 6px 8px; border-bottom: 1px solid #1e2732; word-break: break-word; }
+    .session-item { font-size: 12px; padding: 6px 0; border-bottom: 1px solid #1e2732; word-break: break-all; }
+    .hint { font-size: 12px; color: #94a3b8; margin-top: 6px; }
+    .error-text { font-size: 12px; color: #f87171; margin-top: 8px; min-height: 16px; }
+    #gate-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 11, 15, 0.96);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+    .gate-card {
+      width: 100%;
+      max-width: 400px;
+      background: #131920;
+      border: 1px solid #232c36;
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="gate-overlay">
+    <div class="gate-card">
+      <strong>Key Verification</strong>
+      <div class="hint">Panel kholne ke liye access key daalein.</div>
+      <input id="access-key-input" type="password" placeholder="Enter access key..." autocomplete="off" />
+      <div class="row">
+        <button id="unlock-btn" type="button" style="width:100%;">Unlock Panel</button>
+      </div>
+      <div id="gate-error" class="error-text"></div>
+    </div>
+  </div>
+
+  <div id="panel-app" class="hidden">
+    <div class="box" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <div>
+        <strong>Grime Ka Panel</strong>
+        <div class="hint" style="margin-top:2px;">Instagram Engine · v6 (UI Simulation)</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span id="engine-status" style="font-size:12px;font-weight:700;color:#94a3b8;">IDLE</span>
+        <button id="lock-btn" type="button" style="padding:6px 10px;font-size:12px;">Lock</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card"><div class="label">DISPATCHED</div><div id="stat-dispatched" class="val">0</div></div>
+      <div class="card"><div class="label">ACCOUNTS</div><div id="stat-accounts" class="val">0</div></div>
+      <div class="card"><div class="label">REVIVALS</div><div id="stat-revivals" class="val">0</div></div>
+      <div class="card"><div class="label">SOCKETS</div><div id="stat-sockets" class="val">10</div></div>
+    </div>
+
+    <div class="box">
+      <strong>Sessions</strong>
+      <div class="row">
+        <input id="session-input" placeholder="Paste sessionid or tap Mock ID..." />
+        <button id="gen-mock-session-btn" type="button">Mock ID</button>
+        <button id="add-session-btn" type="button">Add</button>
+      </div>
+      <div id="sessions-list"></div>
+    </div>
+
+    <div class="box">
+      <strong>Engine Config</strong>
+      <input id="gc-link-input" placeholder="Paste GC Link (e.g. https://ig.me/j/...)" />
+      <input id="target-input" placeholder="Target name or @handle (replaces hater)" />
+      <textarea id="proxy-pool" rows="2" placeholder="PROXY POOL (comma or newline)"></textarea>
+      <textarea id="message-input" rows="2" placeholder="Auto message text (use hater or {target})..."></textarea>
+      <div class="row">
+        <input id="delay-input" type="number" value="2" min="1" placeholder="Delay (s)" />
+        <input id="sockets-input" type="number" value="10" min="1" placeholder="Sockets" />
+      </div>
+      <div class="row">
+        <button id="start-btn" type="button">Start</button>
+        <button id="stop-btn" type="button" disabled>Stop</button>
+        <button id="clear-log-btn" type="button">Clear Logs</button>
+      </div>
+    </div>
+
+    <div class="box">
+      <strong>Live Logs</strong>
+      <div id="log-box"></div>
+    </div>
+  </div>
+
+  <script src="grime-ka-panel-script.js?v=7"></script>
+</body>
+</html>
